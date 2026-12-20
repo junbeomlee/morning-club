@@ -211,7 +211,7 @@ form .go { margin-top: 0; justify-self: start; }
   const statusText = p => p.status === "open" ? `${p.cohort}기 모집 중` : p.status === "running" ? `${p.cohort}기 진행 중` : "모집 마감";
   const nextCohort = p => p.status === "running" ? p.cohort + 1 : p.cohort;
   /* The Google Form applicants fill in. Empty: the buttons fall back to the in-page draft form, which sends nothing. */
-  const APPLY_URL = "";
+  const APPLY_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdsHN0RdfXuhyBHXgSSl1GBAHv9-wp5xhkMrh-yDyTD4eYILQ/viewform";
   const ctaText = p => p.status === "open" ? `${p.cohort}기 지원하기` : `${nextCohort(p)}기 소식 받기`;
 
   function program(p) {
