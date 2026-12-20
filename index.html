@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>morning club</title>
+<meta name="description" content="좋은 사람들이 다 같이 모일 수 있는 유일한 시간, 아침. 수요일 아침 식탁, 금요일 아침 운동.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Direction A, sunrise: the page is one morning, 05:30 to 08:00. The ground goes from night navy to clear
+   white as the reader scrolls, the margin keeps the clock, and the sun is a flat disc rising from a hard
+   horizon. One committed look, so every color is set explicitly. */
+:root {
+  color-scheme: light;
+  --night: #10131c;
+  --day: #f7f8f6;
+  --ink: #16181d;
+  --sun: #ffb020;
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--night); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
+p, h1, h2, h3, ol, dl, dd { margin: 0; }
+ol { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.wrap { max-width: 1080px; margin-inline: auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+.page { --bg: var(--night); --fg: #eef0f4; --dim: rgba(238, 240, 244, 0.6); --line: rgba(238, 240, 244, 0.18);
+        background: var(--bg); color: var(--fg); font-family: var(--sans); }
+.page.lit { --dim: rgba(22, 24, 29, 0.62); --line: rgba(22, 24, 29, 0.16); }
+
+header .wrap { display: flex; justify-content: space-between; align-items: baseline; padding-block: 22px; }
+.logo { font: 600 15px var(--sans); letter-spacing: -0.01em; }
+.clock { font: 500 13px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+
+.hero .wrap { display: grid; gap: 28px; padding-block: 120px 0; }
+h1 { font: 600 clamp(34px, 6vw, 70px)/1.2 var(--sans); letter-spacing: -0.03em; word-spacing: 0.1em; }
+/* The headline breaks only between phrases, never inside one. */
+h1 span { display: inline-block; }
+.lede { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.75; color: var(--dim); max-width: 34ch; }
+.sky { position: relative; height: 240px; margin-top: 40px; overflow: hidden; }
+.sun { position: absolute; left: 62%; bottom: 0; width: 132px; height: 132px; border-radius: 50%; background: var(--sun);
+       transform: translateY(calc((1 - var(--rise, 0.4)) * 100%));
+       box-shadow: 0 0 0 calc(var(--rise, 0.4) * 16px) rgba(255, 176, 32, 0.22), 0 0 0 calc(var(--rise, 0.4) * 38px) rgba(255, 176, 32, 0.1),
+                   0 0 calc(var(--rise, 0.4) * 120px) calc(var(--rise, 0.4) * 40px) rgba(255, 190, 70, 0.35); }
+.horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--fg); opacity: 0.5; }
+
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 24px; padding-block: 80px; border-top: 1px solid var(--line); }
+.time { font: 500 13px var(--mono); color: var(--dim); padding-top: 8px; font-variant-numeric: tabular-nums; }
+h2 { font: 600 clamp(26px, 3.6vw, 42px)/1.3 var(--sans); letter-spacing: -0.03em; text-wrap: balance; max-width: 18ch; }
+.body { margin-top: 18px; font-size: 17px; line-height: 1.8; color: var(--dim); max-width: 40ch; }
+.cap { margin-top: 20px; font: 500 12px var(--mono); color: var(--dim); }
+
+/* Who it is for, and why we do this: title on the left, text on the right. */
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; }
+.conds { display: grid; gap: 36px; margin: 0; padding: 8px 0 0; list-style: none; counter-reset: c; }
+.conds li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px 16px; counter-increment: c; }
+.conds li::before { content: "0" counter(c); grid-row: span 2; font: 500 13px var(--mono); color: var(--dim); padding-top: 6px; }
+.conds b { font: 600 clamp(19px, 2vw, 24px)/1.4 var(--sans); letter-spacing: -0.025em; }
+.conds span { font-size: 15px; line-height: 1.6; color: var(--dim); }
+
+/* Programs: name and facts on the left, what happens on the right. */
+.progs { display: grid; gap: 88px; margin-top: 56px; }
+.pr { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 48px; align-items: start; }
+.pr-name { font: 600 clamp(28px, 3.6vw, 42px)/1.2 var(--sans); letter-spacing: -0.035em; }
+.pr-meta .map { color: inherit; text-decoration: underline; text-underline-offset: 3px; justify-self: start; }
+.pr-aka { margin-top: 6px; font: 500 13px var(--mono); color: var(--dim); }
+.pr-meta { display: grid; gap: 6px; margin-top: 14px; font: 500 13px var(--mono); color: var(--dim); }
+.st.open { color: var(--fg); }
+.st.open::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--sun); vertical-align: 1px; }
+.todo { color: var(--fg); background: rgba(255, 176, 32, 0.25); padding: 1px 4px; border-radius: 2px; justify-self: start; }
+.pr-text { display: grid; gap: 14px; font-size: 18px; line-height: 1.75; max-width: 36ch; }
+.pr-past { display: grid; gap: 4px; margin-top: 10px; font-size: 15px; color: var(--dim); }
+.pr-past span { font-family: var(--mono); font-size: 12px; margin-right: 10px; }
+.pr-sel { font-size: 15px; color: var(--dim); }
+
+/* Closing picture: the hero's sun again, same size, same spot, same horizon. It starts where the hero left it,
+   sitting on the line, and climbs clear of it as this section scrolls in, so the page ends at full morning. */
+.sky.end { height: min(40vh, 320px); margin-top: 0; }
+.sky.end .sun { --rise: 1; transform: none; bottom: calc(var(--climb, 1) * (100% - 132px - 48px)); }
+@media (max-width: 720px) { .sky.end .sun { bottom: calc(var(--climb, 1) * (100% - 96px - 48px)); } }
+
+/* Closing: its own section, ruled off like the others. The risen sun comes first, the last line sits just under its horizon. */
+.closing .wrap { border-top: 1px solid var(--line); padding-top: 80px; }
+.last { text-align: center; padding-block: 24px 160px; }
+.last h2 { margin-inline: auto; }
+
+/* Why: a note from the two hosts. */
+.notes { display: grid; gap: 40px; }
+.note-h p { font-size: 18px; line-height: 1.8; max-width: 36ch; }
+.note-h p + p { margin-top: 14px; }
+.sign { margin-top: 16px; font: 500 13px var(--mono); color: var(--dim); }
+
+.go { display: inline-block; margin-top: 28px; font: 600 15px var(--sans); color: var(--day); background: var(--ink); padding: 13px 20px; border-radius: 3px; white-space: nowrap; }
+.page:not(.lit) .go { color: var(--ink); background: var(--day); }
+.go:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+.go[hidden] { display: none; }
+
+form { display: grid; gap: 22px; max-width: 520px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--fg); }
+label { display: grid; gap: 8px; font: 500 12px var(--mono); color: var(--dim); }
+input, textarea { font: 400 16px/1.5 var(--sans); color: var(--fg); background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 6px 0 10px; }
+textarea { resize: vertical; min-height: 84px; }
+input:focus, textarea:focus { outline: none; border-bottom-color: var(--fg); }
+form .go { margin-top: 0; justify-self: start; }
+.note { font: 500 11px var(--mono); color: var(--dim); }
+.done { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--fg); font-size: 18px; line-height: 1.6; max-width: 32ch; }
+
+.foot { display: flex; justify-content: space-between; gap: 12px; padding-block: 40px 48px; font: 500 12px var(--mono); color: var(--dim); }
+
+@media (max-width: 720px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 56px; }
+  .sun { width: 96px; height: 96px; }
+  .pr { grid-template-columns: minmax(0, 1fr); }
+  .progs { gap: 64px; }
+  .pr-text, .note-h p { font-size: 17px; }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+
+</style>
+</head>
+<body>
+<main class="page" id="page">
+  <header><div class="wrap"><span class="logo">morning club</span><span class="clock" id="clock" aria-hidden="true">05:30</span></div></header>
+
+  <section class="hero"><div class="wrap">
+    <h1><span>좋은 사람들이 다 같이</span> <span>모일 수 있는</span> <span>유일한 시간, 아침.</span></h1>
+    <p class="lede">자기 일 열심히 하는 사람들은 하루가 바빠요. 그래서 하루가 시작되기 전에 만납니다.</p>
+    <div class="sky" aria-hidden="true"><span class="sun"></span><span class="horizon"></span></div>
+  </div></section>
+
+  <section><div class="wrap row">
+    <span class="time">05:50</span>
+    <div class="split">
+      <h2>이런 분들이 옵니다.</h2>
+      <ol class="conds">
+        <li><b>자기 일을 직접 만드는 사람</b><span>창업자, 크리에이터, 매장 대표. 분야는 상관없어요.</span></li>
+        <li><b>4주 동안 한 번도 안 빠질 사람</b><span>아직 아침형 인간이 아니어도 괜찮아요. 여기서 되면 됩니다.</span></li>
+        <li><b>좋은 사람들 곁에서 힘을 얻고 싶은 사람</b><span>열심히 사는 사람 옆에 있으면, 나도 모르게 더 열심히 살게 돼요.</span></li>
+      </ol>
+    </div>
+  </div></section>
+
+  <section id="programs"><div class="wrap row">
+    <span class="time">06:30</span>
+    <div>
+      <h2>수요일과 금요일, 아침 6시 반.</h2>
+      <div class="progs" id="progs"></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap row">
+    <span class="time">07:30</span>
+    <div class="split">
+      <h2>이런 걸 왜 하나요?</h2>
+      <div class="notes">
+        <div class="note-h">
+          <p>좋은 사람들과 진짜로 도움을 주고받고 싶었어요.</p>
+          <p>근데 바쁜 사람들이 다 같이 시간 낼 수 있는 건 아침뿐이더라고요. 그리고 한 번 만나서는 서로를 잘 몰라요.</p>
+          <p>그래서 매주, 아침에 만납니다.</p>
+          <p class="sign">사람과 커뮤니티에 관심 많은 VC와 창업자, 두 호스트가 함께해요.</p>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="closing"><div class="wrap">
+    <div class="sky end" id="end-sky" aria-hidden="true"><span class="sun"></span></div>
+    <div class="last">
+      <h2>내일 아침 6시 반에 만나요.</h2>
+      <a class="go" id="end-cta" href="#programs">지원하기</a>
+    </div>
+  </div></section>
+
+  <footer><div class="wrap foot"><span>morning club</span><span>08:00</span></div></footer>
+</main>
+
+<script>
+(() => {
+  /* The only content that changes between cohorts. status: "open" takes applications, "running" means a
+     cohort is under way, "closed" means neither. dates: null until the dates are set. */
+  const PROGRAMS = [
+    {
+      id: "breakfast", name: "아침 식탁", aka: "aka. 조찬모임", cohort: 3, status: "open", dates: null,
+      text: [
+        "수요일 아침, 열심히 사는 사람들이 한 테이블에 모여요. 서로의 고민을 듣고, 자기 경험을 꺼내 놓습니다.",
+        "소수 인원으로 딱 한 달. 매주 서로가 나아지는 게 눈에 보여요.",
+        "먼저 아침 식탁을 거쳐 간 분들과도 계속 이어집니다.",
+      ],
+      past: [["1기", "IT 창업자"], ["2기", "뷰티 크리에이터, 프랜차이즈 대표, IT 창업자"]],
+      select: "자리는 몇 개뿐이에요. 지원해주신 분들 중에서 모십니다.",
+    },
+    {
+      id: "health", name: "아침 운동", aka: "aka. 모헬클", cohort: 3, status: "open", dates: null, place: "짐박스피트니스 강남2호점", map: "https://map.naver.com/p/search/%EC%A7%90%EB%B0%95%EC%8A%A4%ED%94%BC%ED%8A%B8%EB%8B%88%EC%8A%A4%20%EA%B0%95%EB%82%A82%ED%98%B8%EC%A0%90",
+      text: [
+        "금요일 아침 6시 반, 같이 운동하고 출근 전에 커피 한잔해요.",
+        "퇴근 후 운동은 늘 야근과 약속에 밀리죠. 아침에 해두면 출근 전에 이미 하나 해낸 거예요.",
+        "자기 일은 긴 싸움이에요. 끝까지 버티게 해주는 건 결국 체력이에요.",
+      ],
+      past: [],
+    },
+  ];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  const page = $("page"), endSky = $("end-sky"), clock = $("clock"), progs = $("progs");
+
+  const statusText = p => p.status === "open" ? `${p.cohort}기 모집 중` : p.status === "running" ? `${p.cohort}기 진행 중` : "모집 마감";
+  const nextCohort = p => p.status === "running" ? p.cohort + 1 : p.cohort;
+  /* The Google Form applicants fill in. Empty: the buttons fall back to the in-page draft form, which sends nothing. */
+  const APPLY_URL = "";
+  const ctaText = p => p.status === "open" ? `${p.cohort}기 지원하기` : `${nextCohort(p)}기 소식 받기`;
+
+  function program(p) {
+    const dates = p.dates ? `<span>${p.dates}</span>` : "";
+    return `<article class="pr">
+      <div><h3 class="pr-name">${p.name}</h3>${p.aka ? `<p class="pr-aka">${p.aka}</p>` : ""}
+        <div class="pr-meta"><span class="st${p.status === "open" ? " open" : ""}">${statusText(p)}</span>${dates}${p.place ? `<a class="map" href="${p.map}" target="_blank" rel="noopener">${p.place} ↗</a>` : ""}</div></div>
+      <div>
+        <div class="pr-text">${p.text.map(t => `<p>${t}</p>`).join("")}
+          ${p.past.length ? `<div class="pr-past">${p.past.map(([c, w]) => `<p><span>${c}</span>${w}</p>`).join("")}</div>` : ""}
+          ${p.select ? `<p class="pr-sel">${p.select}</p>` : ""}</div>
+        ${APPLY_URL && p.status === "open" ? `<a class="go" href="${APPLY_URL}" target="_blank" rel="noopener">${ctaText(p)}</a>` : `<button class="go" data-cta="${p.id}">${ctaText(p)}</button>`}<div id="slot-${p.id}"></div>
+      </div></article>`;
+  }
+  const renderPrograms = () => { progs.innerHTML = PROGRAMS.map(program).join(""); };
+
+  function openForm(p, btn) {
+    const apply = p.status === "open", slot = $(`slot-${p.id}`);
+    btn.hidden = true;
+    slot.innerHTML = `<form>
+      ${apply ? `<label>이름<input name="name" required autocomplete="name"></label>
+        <label>이메일 또는 전화번호<input name="contact" required></label>
+        <label>지금 어떤 일을 만들고 있나요?<textarea name="work" required></textarea></label>`
+      : `<label>이메일<input name="email" type="email" required autocomplete="email"></label>`}
+      <button class="go" type="submit">${apply ? "지원서 보내기" : "알림 받기"}</button>
+      <p class="note">시안입니다. 실제로 전송되지 않습니다.</p>
+    </form>`;
+    const form = slot.querySelector("form");
+    form.querySelector("input").focus({ preventScroll: true });
+    form.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      slot.innerHTML = `<p class="done">${apply
+        ? "지원서 잘 받았어요. 함께하게 되면 연락드릴게요."
+        : `${nextCohort(p)}기 모집이 열리면 알려드릴게요.`}</p>`;
+    });
+  }
+  progs.addEventListener("click", e => {
+    const btn = e.target.closest("[data-cta]");
+    if (btn) openForm(PROGRAMS.find(p => p.id === btn.dataset.cta), btn);
+  });
+
+  renderPrograms();
+  if (APPLY_URL) Object.assign($("end-cta"), { href: APPLY_URL, target: "_blank", rel: "noopener" });
+
+
+  /* Night navy, dawn blue, pale sky, clear white: the ground the reader scrolls through. */
+  const STOPS = [[16, 19, 28], [36, 50, 82], [172, 194, 218], [247, 248, 246]];
+  const mix = p => {
+    const x = Math.min(STOPS.length - 1.001, Math.max(0, p * (STOPS.length - 1)));
+    const i = Math.floor(x), t = x - i, a = STOPS[i], b = STOPS[i + 1];
+    return a.map((v, j) => Math.round(v + (b[j] - v) * t));
+  };
+  const hhmm = m => `0${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, "0")}`;
+  function frame() {
+    const max = Math.max(1, page.scrollHeight - innerHeight);
+    const p = reduced ? 1 : Math.min(1, scrollY / max);
+    const [r, g, b] = mix(p);
+    const lit = 0.299 * r + 0.587 * g + 0.114 * b > 150;
+    page.style.setProperty("--bg", `rgb(${r}, ${g}, ${b})`);
+    page.style.setProperty("--fg", lit ? "#16181d" : "#eef0f4");
+    page.style.setProperty("--rise", Math.min(1, 0.4 + p * 2.5).toFixed(3));
+    page.classList.toggle("lit", lit);
+    document.body.style.background = `rgb(${r}, ${g}, ${b})`;
+    clock.textContent = hhmm(330 + p * 150);
+
+    /* Closing sun: 0 (on the horizon) when the picture's top enters at the bottom of the screen, 1 when it reaches the top. */
+    const er = endSky.getBoundingClientRect();
+    endSky.style.setProperty("--climb", (reduced ? 1 : Math.min(1, Math.max(0, (innerHeight - er.top) / innerHeight))).toFixed(3));
+
+
+  }
+  addEventListener("scroll", () => requestAnimationFrame(frame), { passive: true });
+  addEventListener("resize", frame);
+  frame();
+})();
+</script>
+</body>
+</html>
