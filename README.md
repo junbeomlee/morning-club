@@ -21,4 +21,4 @@ python3 design/icons.py
   --screenshot="$PWD/og.png" "file://$PWD/design/og.html"
 ```
 
-`og:image` must be an absolute URL for KakaoTalk, Facebook and most other crawlers, so set it to the live domain in `index.html`.
+`og:image` must be an absolute URL for KakaoTalk, Facebook and most other crawlers, so `index.html` names the live domain, https://themorningclub.kr.
